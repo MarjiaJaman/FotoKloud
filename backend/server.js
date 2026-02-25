@@ -1,10 +1,17 @@
-const express = require("express");
-const app = express();
+"use strict";
 
-app.get("/", (req, res) => {
-  res.send("FotoKloud backend running");
-});
+const app = require("./app");
+const { sequelize } = require("./models");
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
+const PORT = process.env.PORT || 9000;
+
+sequelize
+  .authenticate()
+  .then(() => {
+    console.log("Database connection established");
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  })
+  .catch((err) => {
+    console.error("Unable to connect to database:", err);
+    process.exit(1);
+  });
