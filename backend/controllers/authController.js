@@ -43,7 +43,10 @@ exports.login = async (req, res) => {
 
     const token = generateToken(user.id);
 
-    return res.json({ token });
+    return res.json({
+      token,
+      user: { id: user.id, name: user.name, email: user.email },
+    });
   } catch (err) {
     console.error("Login error:", err);
     return res.status(500).json({ message: "Internal server error" });
