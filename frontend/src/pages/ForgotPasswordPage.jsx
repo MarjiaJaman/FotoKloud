@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import BrandIcon from "../components/BrandIcon";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail]     = useState("");
@@ -24,49 +23,32 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="auth-centered-page">
+      <div className="auth-centered-card">
         <div className="brand">
-          <BrandIcon />
+          <div className="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
           <span className="brand-name">FotoKloud</span>
         </div>
 
         <h1 className="form-heading">Reset your password</h1>
-        <p className="form-subheading">
-          Enter your email and we&apos;ll send you a reset link
-        </p>
+        <p className="form-subheading">Enter your email and we'll send you a reset link</p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         {success ? (
           <>
-            <div className="alert alert-success">
-              {success.message}
-            </div>
-            {/* Dev only — remove in production */}
+            <div className="alert alert-success">{success.message}</div>
             {success.token && (
-              <div
-                style={{
-                  background: "#f8fafc",
-                  border: "1px dashed #cbd5e1",
-                  borderRadius: 8,
-                  padding: "0.75rem 1rem",
-                  marginBottom: "1.25rem",
-                  fontSize: "0.8rem",
-                  color: "#64748b",
-                  wordBreak: "break-all",
-                }}
-              >
-                <strong style={{ display: "block", marginBottom: "0.25rem" }}>
-                  Dev token (remove in production):
-                </strong>
-                <code style={{ color: "#4f46e5" }}>{success.token}</code>
+              <div style={{ background: "var(--clr-bg)", border: "1px dashed var(--clr-border-dk)", borderRadius: "var(--radius-md)", padding: ".875rem 1rem", marginBottom: "1.25rem", fontSize: ".8125rem", color: "var(--clr-muted)" }}>
+                <strong style={{ display: "block", marginBottom: ".375rem", color: "var(--clr-text-2)" }}>Dev token (remove in production):</strong>
+                <code style={{ color: "var(--clr-primary)", wordBreak: "break-all" }}>{success.token}</code>
                 <br />
-                <Link
-                  to={`/reset-password?token=${success.token}`}
-                  className="link"
-                  style={{ marginTop: "0.5rem", display: "inline-block" }}
-                >
+                <Link to={`/reset-password?token=${success.token}`} className="link" style={{ marginTop: ".5rem", display: "inline-block" }}>
                   → Use this token to reset
                 </Link>
               </div>
@@ -75,21 +57,14 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={onSubmit} noValidate>
             <div className="form-group">
-              <label className="form-label" htmlFor="email">Email</label>
+              <label className="form-label" htmlFor="email">Email address</label>
               <input
-                id="email"
-                name="email"
-                type="email"
-                className="form-input"
-                value={email}
+                id="email" name="email" type="email"
+                className="form-input" value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                autoComplete="email"
-                autoFocus
-                required
+                placeholder="you@example.com" autoComplete="email" autoFocus required
               />
             </div>
-
             <button type="submit" className="btn btn-primary mt-form" disabled={loading}>
               {loading ? <><span className="spinner" /> Sending…</> : "Send reset link"}
             </button>

@@ -2,15 +2,16 @@
 
 const sequelize = require("../config/database");
 
-// Import all model factory functions
-const UserModel = require("./User");
+const UserModel  = require("./User");
+const AlbumModel = require("./Album");
+const ImageModel = require("./Image");
 
-// Initialise models by passing the sequelize instance
-const User = UserModel(sequelize);
+const User  = UserModel(sequelize);
+const Album = AlbumModel(sequelize);
+const Image = ImageModel(sequelize);
 
-const models = { User };
+const models = { User, Album, Image };
 
-// Set up associations after all models are loaded
 Object.values(models).forEach((model) => {
   if (typeof model.associate === "function") {
     model.associate(models);

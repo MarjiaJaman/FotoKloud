@@ -20,11 +20,34 @@ services:
       timeout: 5s
       retries: 5
 
+  minio:
+    image: minio/minio
+    restart: always
+    command: server /data --console-address ":9001"
+    ports:
+      - "9100:9000"   # S3 API  → http://localhost:9100
+      - "9101:9001"   # Web UI  → http://localhost:9101
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    networks:
+      - fotokloud_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
   backend:
     build: ./backend
     restart: always
     depends_on:
       mysql:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     env_file: ./backend/.env
     ports:
@@ -36,19 +59,30 @@ services:
       - fotokloud_network
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: build          # node:20 stage — Vite HMR dev server
+    command: npm run dev
     restart: always
     depends_on:
       - backend
     ports:
-      - "80:80"
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app      # Live mount for hot reload
+      - /app/node_modules    # Isolated container node_modules
+    environment:
+      - NODE_ENV=development
     networks:
       - fotokloud_network
 
 volumes:
   mysql_data:
+  minio_data:
   uploads:
 
 networks:
   fotokloud_network:
     driver: bridge
+
+
