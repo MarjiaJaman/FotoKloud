@@ -1,0 +1,58 @@
+import { NavLink, useNavigate } from "react-router-dom";
+
+function getInitials(name = "") {
+  return name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+}
+
+export default function Navbar() {
+  const navigate = useNavigate();
+  const user     = (() => { try { return JSON.parse(localStorage.getItem("user") || "{}"); } catch { return {}; } })();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  return (
+    <nav className="navbar">
+      <div className="navbar-left">
+        <NavLink to="/albums" className="navbar-logo">
+          <div className="navbar-logo-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <span className="navbar-logo-name">FotoKloud</span>
+        </NavLink>
+
+        <div className="navbar-nav">
+          <NavLink
+            to="/albums"
+            className={({ isActive }) => `navbar-link${isActive ? " active" : ""}`}
+          >
+            Albums
+          </NavLink>
+          <NavLink
+            to="/profile"
+            className={({ isActive }) => `navbar-link${isActive ? " active" : ""}`}
+          >
+            Profile
+          </NavLink>
+        </div>
+      </div>
+
+      <div className="navbar-right">
+        {user.name && (
+          <div className="navbar-avatar" title={user.name}>
+            {getInitials(user.name)}
+          </div>
+        )}
+        <button className="navbar-logout-btn" onClick={handleLogout}>
+          Sign out
+        </button>
+      </div>
+    </nav>
+  );
+}
