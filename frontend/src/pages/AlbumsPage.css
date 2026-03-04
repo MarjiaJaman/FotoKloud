@@ -1,0 +1,7 @@
+/* ─── AlbumsPage ─────────────────────────────────────────────── */
+.albums-new-btn       { width: auto; }
+.albums-ellipsis      { padding: 0 .25rem; color: var(--clr-muted); }
+.albums-file-input    { display: none; }
+.albums-form-row      { margin-top: 1.25rem; }
+.albums-submit-btn    { max-width: 220px; }
+.albums-file-hint     { opacity: .75; }

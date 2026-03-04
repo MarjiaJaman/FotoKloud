@@ -462,6 +462,7 @@ body { background: var(--clr-bg); color: var(--clr-text); min-height: 100vh; }
 .modal-message { font-size: .9rem; color: var(--clr-muted); line-height: 1.65; margin-bottom: 1.75rem; }
 .modal-actions { display: flex; gap: .75rem; justify-content: flex-end; }
 
+
 @keyframes fade-in  { from { opacity: 0; }              to { opacity: 1; }          }
 @keyframes modal-in { from { opacity: 0; transform: scale(.93); } to { opacity: 1; transform: scale(1); } }
 
@@ -474,51 +475,276 @@ body { background: var(--clr-bg); color: var(--clr-text); min-height: 100vh; }
 .albums-page-title { font-size: 1.5rem; font-weight: 700; color: var(--clr-text); letter-spacing: -.025em; margin-bottom: .25rem; }
 .albums-subtitle   { font-size: .875rem; color: var(--clr-muted); }
 
-.album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+/* ─── Album Grid & Card ──────────────────────────────────────── */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.375rem;
+}
 
 .album-card {
-  border-radius: var(--radius-lg); overflow: hidden; cursor: pointer;
-  background: var(--clr-card); border: 1px solid var(--clr-border);
-  box-shadow: var(--shadow-sm);
-  transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s, border-color .2s;
-  display: flex; flex-direction: column;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  box-shadow: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .22s ease,
+              border-color .2s ease;
+  display: flex;
+  flex-direction: column;
+  position: relative;
 }
-.album-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(79,70,229,.2); }
+.album-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 40px rgba(79,70,229,.13), 0 4px 12px rgba(0,0,0,.09);
+  border-color: rgba(79,70,229,.25);
+}
 
-.album-card-img-wrap { position: relative; overflow: hidden; }
+/* ── Cover image ── */
+.album-card-img-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--clr-bg-2);
+}
 .album-card-cover {
-  width: 100%; aspect-ratio: 4/3; object-fit: cover;
-  background: var(--clr-bg-2); display: block;
-  transition: transform .35s ease;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s ease;
 }
-.album-card:hover .album-card-cover { transform: scale(1.05); }
+.album-card:hover .album-card-cover { transform: scale(1.07); }
 
+/* ── Placeholder ── */
 .album-card-cover-placeholder {
-  width: 100%; aspect-ratio: 4/3;
-  background: linear-gradient(135deg, var(--clr-primary-lt) 0%, #ddd6fe 100%);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 2.5rem; opacity: .6;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 50%, #c4b5fd 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.album-card-cover-placeholder svg {
+  width: 52px;
+  height: 52px;
+  color: rgba(109,40,217,.35);
 }
 
-.album-card-body { padding: .875rem 1rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .2rem; }
-.album-card-header-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; min-width: 0; }
-.album-card-title { font-weight: 600; font-size: .9rem; color: var(--clr-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
-.album-card-date  { font-size: .73rem; color: var(--clr-muted); white-space: nowrap; flex-shrink: 0; }
-.album-card-meta  { font-size: .8rem; color: var(--clr-muted); }
-
-.album-card-footer {
-  padding: .5rem 1rem .75rem;
-  display: flex; gap: .375rem;
+/* ── Gradient overlay on hover ── */
+.album-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15,15,30,.55) 0%,
+    rgba(15,15,30,.12) 45%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
 }
-.album-card-delete-btn {
-  font-size: .75rem; padding: .3rem .625rem;
-  background: transparent; border: 1px solid var(--clr-border);
-  border-radius: var(--radius-xs); color: var(--clr-muted);
-  cursor: pointer; font-family: inherit; font-weight: 500;
-  transition: background .15s, border-color .15s, color .15s;
-}
-.album-card-delete-btn:hover { background: var(--clr-error-bg); border-color: var(--clr-error-border); color: var(--clr-error); }
+.album-card:hover .album-card-overlay { opacity: 1; }
 
+/* ── Photo count pill (top-right) ── */
+.album-card-count-pill {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  background: rgba(0,0,0,.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 600;
+  padding: .2rem .5rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+
+/* ── Shared badge (top-left) ── */
+/* Sharer info row (avatar + badge) */
+.album-shared-info {
+  position: absolute;
+  top: .6rem;
+  left: .6rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  pointer-events: none;
+}
+
+.album-shared-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+  color: #fff;
+  font-size: .6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255,255,255,.8);
+  flex-shrink: 0;
+  letter-spacing: .01em;
+  cursor: pointer;
+  pointer-events: all;
+  position: relative;
+}
+
+/* Mini profile popover — shown on avatar hover */
+.sharer-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 220px;
+  background: linear-gradient(135deg, var(--clr-primary) 0%, var(--clr-accent) 100%);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .18s, transform .18s, visibility .18s;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sharer-popover::before {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background: rgba(255,255,255,.07);
+  border-radius: 50%;
+  top: -30px;
+  right: -20px;
+}
+
+.album-shared-avatar:hover .sharer-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.sharer-popover-avatar {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  border: 2px solid rgba(255,255,255,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+}
+
+.sharer-popover-info {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.sharer-popover-name {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: .15rem;
+}
+
+.sharer-popover-email {
+  font-size: .7rem;
+  color: rgba(255,255,255,.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: .2rem;
+}
+
+.sharer-popover-label {
+  font-size: .68rem;
+  color: rgba(255,255,255,.55);
+  font-style: italic;
+}
+
+.album-shared-badge {
+  background: rgba(79,70,229,.88);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 600;
+  padding: .22rem .58rem;
+  border-radius: var(--radius-full);
+  letter-spacing: .025em;
+}
+
+/* ── Card body ── */
+.album-card-body {
+  padding: .875rem 1rem .9rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+}
+.album-card-title {
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--clr-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+}
+.album-card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.album-card-meta {
+  font-size: .775rem;
+  color: var(--clr-primary);
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.album-card-date {
+  font-size: .72rem;
+  color: var(--clr-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+  .album-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+  .album-grid { grid-template-columns: repeat(2, 1fr); gap: .875rem; }
+}
+@media (max-width: 480px) {
+  .album-grid { grid-template-columns: 1fr; }
+}
 /* ─── Create Album Panel ─────────────────────────────────────── */
 .create-panel {
   background: var(--clr-card); border: 1px solid var(--clr-border);

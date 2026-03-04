@@ -46,6 +46,10 @@ sequelize
   .authenticate()
   .then(() => {
     console.log("Database connection established");
+    return sequelize.sync({ alter: true });
+  })
+  .then(() => {
+    console.log("Database schema synced");
     return ensureMinioBucket();
   })
   .then(() => {

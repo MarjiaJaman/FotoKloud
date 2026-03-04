@@ -90,6 +90,8 @@ router.get("/", authMiddleware, album.listAlbums);
  */
 router.post("/", authMiddleware, upload.array("images", 20), album.createAlbum);
 
+router.get("/shared", authMiddleware, album.listSharedAlbums);
+
 /**
  * @swagger
  * /albums/{id}:
@@ -195,5 +197,9 @@ router.post("/:id/images", authMiddleware, upload.array("images", 20), album.add
  *         description: Image not found
  */
 router.delete("/:id/images/:imageId", authMiddleware, album.deleteImage);
+
+// Share sub-routes
+const shareRoutes = require("./shareRoutes");
+router.use("/:id/shares", shareRoutes);
 
 module.exports = router;
