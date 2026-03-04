@@ -3,8 +3,10 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Lightbox from "../components/Lightbox";
 import ConfirmModal from "../components/ConfirmModal";
+import ShareModal from "../components/ShareModal";
 import { useToast } from "../hooks/useToast";
 import { api } from "../api/client";
+import "./AlbumDetailPage.css";
 
 export default function AlbumDetailPage() {
   const { id }       = useParams();
@@ -16,6 +18,7 @@ export default function AlbumDetailPage() {
   const [lbIndex,     setLbIndex]     = useState(null);
   const [uploading,   setUploading]   = useState(false);
   const [confirm,     setConfirm]     = useState({ open: false, type: null, imageId: null });
+  const [shareOpen,   setShareOpen]   = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -28,6 +31,11 @@ export default function AlbumDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [id, navigate]);
+
+  // permission: "owner" | "edit" | "view"
+  const permission = album?.permission ?? "owner";
+  const isOwner    = permission === "owner";
+  const canEdit    = permission === "owner" || permission === "edit";
 
   const handleAddImages = async (e) => {
     const selected = Array.from(e.target.files);
@@ -95,8 +103,8 @@ export default function AlbumDetailPage() {
     return (
       <div className="page-layout">
         <Navbar />
-        <div className="loading-screen" style={{ minHeight: "60vh" }}>
-          <span className="spinner spinner-primary" style={{ width: 28, height: 28, borderWidth: 3 }} />
+        <div className="loading-screen detail-loading">
+          <span className="spinner spinner-primary detail-loading-spin" />
         </div>
       </div>
     );
@@ -114,32 +122,44 @@ export default function AlbumDetailPage() {
             <Link to="/albums" className="album-back-link">
               ← All Albums
             </Link>
-            <h1 className="album-detail-title">{album.title}</h1>
+            <div className="detail-shared-title">
+              <h1 className="album-detail-title">{album.title}</h1>
+              {album.shared && (
+                <span className="album-shared-badge detail-shared-inline">
+                  Shared with me
+                </span>
+              )}
+            </div>
             <p className="album-detail-meta">
               {images.length} photo{images.length !== 1 ? "s" : ""}
               {album.created_at && ` · Created ${new Date(album.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
             </p>
           </div>
           <div className="album-detail-actions">
-            <button
-              className="btn btn-outline btn-sm"
-              style={{ width: "auto" }}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-            >
-              {uploading ? <><span className="spinner spinner-primary" /> Uploading…</> : "+ Add Photos"}
-            </button>
-            <button
-              className="btn btn-ghost btn-sm"
-              style={{ width: "auto", color: "var(--clr-error)" }}
-              onClick={openDeleteAlbum}
-            >
-              Delete Album
-            </button>
+            {/* Share button — owner only */}
+            {isOwner && (
+              <button className="btn btn-outline btn-sm detail-action-btn" onClick={() => setShareOpen(true)}>
+                🔗 Share
+              </button>
+            )}
+            {/* Add photos — owner or edit permission */}
+            {canEdit && (
+              <button className="btn btn-outline btn-sm detail-action-btn" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                {uploading ? <><span className="spinner spinner-primary" /> Uploading…</> : "+ Add Photos"}
+              </button>
+            )}
+            {/* Delete album — owner OR edit-permission shared user */}
+            {canEdit && (
+              <button className="btn btn-ghost btn-sm detail-delete-btn" onClick={openDeleteAlbum}>
+                Delete Album
+              </button>
+            )}
           </div>
         </div>
 
-        <input ref={fileInputRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={handleAddImages} />
+        {canEdit && (
+          <input ref={fileInputRef} type="file" accept="image/*" multiple className="detail-file-input" onChange={handleAddImages} />
+        )}
 
         {/* Image grid */}
         {images.length === 0 ? (
@@ -149,10 +169,16 @@ export default function AlbumDetailPage() {
                 <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
               </svg>
               <p className="empty-title">No photos yet</p>
-              <p className="empty-desc">Click <strong>+ Add Photos</strong> to upload some</p>
-              <button className="btn btn-primary" style={{ width: "auto" }} onClick={() => fileInputRef.current?.click()}>
-                + Add Photos
-              </button>
+              {canEdit ? (
+                <>
+                  <p className="empty-desc">Click <strong>+ Add Photos</strong> to upload some</p>
+                  <button className="btn btn-primary detail-add-empty-btn" onClick={() => fileInputRef.current?.click()}>
+                    + Add Photos
+                  </button>
+                </>
+              ) : (
+                <p className="empty-desc">This album has no photos yet.</p>
+              )}
             </div>
           </div>
         ) : (
@@ -160,13 +186,15 @@ export default function AlbumDetailPage() {
             {images.map((img, i) => (
               <div key={img.id} className="image-tile" onClick={() => setLbIndex(i)}>
                 <img src={img.url} alt={img.filename || `Photo ${i + 1}`} loading="lazy" />
-                <div className="image-tile-overlay">
-                  <button
-                    className="image-tile-delete"
-                    onClick={(e) => openDeleteImage(e, img.id)}
-                    title="Delete photo"
-                  >✕</button>
-                </div>
+                {canEdit && (
+                  <div className="image-tile-overlay">
+                    <button
+                      className="image-tile-delete"
+                      onClick={(e) => openDeleteImage(e, img.id)}
+                      title="Delete photo"
+                    >✕</button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -177,6 +205,9 @@ export default function AlbumDetailPage() {
       {lbIndex !== null && images.length > 0 && (
         <Lightbox images={images} index={lbIndex} onClose={() => setLbIndex(null)} onChange={setLbIndex} />
       )}
+
+      {/* Share modal — owner only */}
+      <ShareModal open={shareOpen} albumId={id} onClose={() => setShareOpen(false)} />
 
       {/* Confirm: delete image */}
       <ConfirmModal

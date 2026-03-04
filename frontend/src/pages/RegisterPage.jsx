@@ -116,8 +116,8 @@ export default function RegisterPage() {
           {error && <div className="alert alert-error">{error}</div>}
 
           <form onSubmit={onSubmit} noValidate>
-            {field("name",     "Full name",        "text",     { placeholder: "Jane Doe",          autoComplete: "name",         autoFocus: true })}
-            {field("email",    "Email address",    "email",    { placeholder: "you@example.com",   autoComplete: "email"         })}
+            {field("name",     "Full name",        "text",     { placeholder: "Name",          autoComplete: "name",         autoFocus: true })}
+            {field("email",    "Email address",    "email",    { placeholder: "Email Address",   autoComplete: "email"         })}
             {field("password", "Password",         "password", { autoComplete: "new-password" })}
             {field("confirm",  "Confirm password", "password", { autoComplete: "new-password" })}
 

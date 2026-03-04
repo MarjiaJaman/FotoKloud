@@ -1,0 +1,22 @@
+/* ─── UserProfilePage ─────────────────────────────────────────── */
+.user-profile-back-btn {
+  background: none;
+  border: none;
+  color: var(--clr-muted);
+  font-size: .875rem;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  transition: color .15s;
+}
+.user-profile-back-btn:hover { color: var(--clr-text); }
+
+.user-profile-error {
+  text-align: center;
+  color: var(--clr-danger, #e05252);
+  padding: 2rem 0;
+  font-size: .9375rem;
+}

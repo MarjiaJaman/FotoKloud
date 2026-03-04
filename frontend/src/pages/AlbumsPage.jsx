@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import { SkeletonAlbumCard } from "../components/Skeleton";
 import { useToast } from "../hooks/useToast";
 import { api } from "../api/client";
+import "./AlbumsPage.css";
 
 const LIMIT = 12;
 
@@ -112,7 +114,7 @@ export default function AlbumsPage() {
           <button className="pagination-btn" onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Previous">‹</button>
           {deduped.map((p, i) =>
             p === "…" ? (
-              <span key={`e-${i}`} style={{ padding: "0 .25rem", color: "var(--clr-muted)" }}>…</span>
+              <span key={`e-${i}`} className="albums-ellipsis">…</span>
             ) : (
               <button key={p} className={`pagination-btn${p === page ? " active" : ""}`} onClick={() => p !== page && goToPage(p)} disabled={p === page}>{p}</button>
             )
@@ -139,8 +141,7 @@ export default function AlbumsPage() {
             )}
           </div>
           <button
-            className="btn btn-primary"
-            style={{ width: "auto" }}
+            className="btn btn-primary albums-new-btn"
             onClick={() => { setShowForm((v) => !v); setFormError(""); }}
           >
             {showForm ? "✕ Cancel" : "+ New Album"}
@@ -172,10 +173,10 @@ export default function AlbumsPage() {
                 <span className="upload-zone-icon">📸</span>
                 <strong>Drop photos here</strong> or click to browse
                 <br />
-                <small style={{ opacity: .75 }}>JPEG · PNG · GIF · WebP — up to 20 MB each</small>
+                <small className="albums-file-hint">JPEG · PNG · GIF · WebP — up to 20 MB each</small>
               </div>
 
-              <input ref={fileInputRef} type="file" accept="image/*" multiple style={{ display: "none" }}
+              <input ref={fileInputRef} type="file" accept="image/*" multiple className="albums-file-input"
                 onChange={(e) => addFiles(Array.from(e.target.files))} />
 
               {previews.length > 0 && (
@@ -190,8 +191,8 @@ export default function AlbumsPage() {
                 </div>
               )}
 
-              <div className="form-row" style={{ marginTop: "1.25rem" }}>
-                <button type="submit" className="btn btn-primary" style={{ maxWidth: 220 }} disabled={creating}>
+              <div className="form-row albums-form-row">
+                <button type="submit" className="btn btn-primary albums-submit-btn" disabled={creating}>
                   {creating
                     ? <><span className="spinner" /> Uploading…</>
                     : `Create Album${files.length ? ` (${files.length} photo${files.length > 1 ? "s" : ""})` : ""}`
@@ -222,20 +223,57 @@ export default function AlbumsPage() {
             <div className="album-grid">
               {albums.map((album) => (
                 <div key={album.id} className="album-card" onClick={() => navigate(`/albums/${album.id}`)}>
+                  {/* Cover image area */}
                   <div className="album-card-img-wrap">
                     {album.cover_url
                       ? <img className="album-card-cover" src={album.cover_url} alt={album.title} loading="lazy" />
-                      : <div className="album-card-cover-placeholder">🖼️</div>
+                      : (
+                        <div className="album-card-cover-placeholder">
+                          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="4" y="4" width="40" height="40" rx="6"/>
+                            <circle cx="16" cy="18" r="4"/>
+                            <path d="M4 36l10-10 8 8 6-6 16 12"/>
+                          </svg>
+                        </div>
+                      )
                     }
+                    {/* Gradient overlay on hover */}
+                    <div className="album-card-overlay" />
+                    {/* Photo count pill */}
+                    <span className="album-card-count-pill">
+                      <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path d="M6 2a1 1 0 0 0-1 1H3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2a1 1 0 0 0-1-1H6zm2 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
+                      {album.image_count}
+                    </span>
+                    {album.shared && (
+                      <div className="album-shared-info">
+                        <div
+                          className="album-shared-avatar"
+                          title={album.shared_by?.name}
+                          onClick={(e) => { e.stopPropagation(); if (album.shared_by?.id) navigate(`/user/${album.shared_by.id}`); }}
+                          style={{ cursor: "pointer" }}
+                        >
+                          {album.shared_by?.avatar_url
+                            ? <img src={album.shared_by.avatar_url} alt={album.shared_by.name} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%", display: "block" }} />
+                            : (album.shared_by?.name
+                                ? album.shared_by.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()
+                                : "?")}
+                        </div>
+                        <span className="album-shared-badge">Shared with me</span>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Card body */}
                   <div className="album-card-body">
-                    <div className="album-card-header-row">
-                      <p className="album-card-title" title={album.title}>{album.title}</p>
+                    <p className="album-card-title" title={album.title}>{album.title}</p>
+                    <div className="album-card-footer-row">
+                      <span className="album-card-meta">
+                        {album.image_count} photo{album.image_count !== 1 ? "s" : ""}
+                      </span>
                       <span className="album-card-date">
                         {new Date(album.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                       </span>
                     </div>
-                    <p className="album-card-meta">{album.image_count} photo{album.image_count !== 1 ? "s" : ""}</p>
                   </div>
                 </div>
               ))}
@@ -244,6 +282,7 @@ export default function AlbumsPage() {
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

@@ -1,12 +1,28 @@
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 
 function getInitials(name = "") {
   return name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
 }
 
+const readUser = () => {
+  try { return JSON.parse(localStorage.getItem("user") || "{}"); } catch { return {}; }
+};
+
 export default function Navbar() {
-  const navigate = useNavigate();
-  const user     = (() => { try { return JSON.parse(localStorage.getItem("user") || "{}"); } catch { return {}; } })();
+  const navigate    = useNavigate();
+  const [user, setUser] = useState(readUser);
+
+  // Re-read whenever localStorage is updated (same-tab via custom event, or cross-tab via storage event)
+  useEffect(() => {
+    const sync = () => setUser(readUser());
+    window.addEventListener("user-updated", sync);
+    window.addEventListener("storage",      sync);
+    return () => {
+      window.removeEventListener("user-updated", sync);
+      window.removeEventListener("storage",      sync);
+    };
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -35,18 +51,26 @@ export default function Navbar() {
             Albums
           </NavLink>
           <NavLink
-            to="/profile"
+            to="/shared"
             className={({ isActive }) => `navbar-link${isActive ? " active" : ""}`}
           >
-            Profile
+            Shared with me
           </NavLink>
         </div>
       </div>
 
       <div className="navbar-right">
         {user.name && (
-          <div className="navbar-avatar" title={user.name}>
-            {getInitials(user.name)}
+          <div
+            className="navbar-avatar"
+            title={user.name}
+            onClick={() => navigate("/profile")}
+            style={{ cursor: "pointer", padding: 0, overflow: "hidden" }}
+          >
+            {user.avatar_url
+              ? <img src={user.avatar_url} alt={user.name} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%", display: "block" }} />
+              : getInitials(user.name)
+            }
           </div>
         )}
         <button className="navbar-logout-btn" onClick={handleLogout}>

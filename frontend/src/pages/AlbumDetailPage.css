@@ -1,0 +1,10 @@
+/* ─── AlbumDetailPage ────────────────────────────────────────── */
+.detail-loading       { min-height: 60vh; }
+.detail-loading-spin  { width: 28px; height: 28px; border-width: 3px; }
+.detail-shared-title  { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; }
+/* Inline badge: override absolute positioning used on the card grid */
+.detail-shared-inline { position: static !important; top: auto !important; left: auto !important; font-size: .7rem !important; }
+.detail-action-btn    { width: auto; }
+.detail-delete-btn    { width: auto; color: var(--clr-error); }
+.detail-file-input    { display: none; }
+.detail-add-empty-btn { width: auto; }

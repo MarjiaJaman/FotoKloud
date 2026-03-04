@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import "./ConfirmModal.css";
 
 export default function ConfirmModal({
   open,
@@ -33,20 +34,8 @@ export default function ConfirmModal({
         <h3 className="modal-title">{title}</h3>
         {message && <p className="modal-message">{message}</p>}
         <div className="modal-actions">
-          <button
-            className="btn btn-ghost btn-sm"
-            style={{ width: "auto" }}
-            onClick={onCancel}
-          >
-            {cancelLabel}
-          </button>
-          <button
-            className="btn btn-danger btn-sm"
-            style={{ width: "auto" }}
-            onClick={onConfirm}
-          >
-            {confirmLabel}
-          </button>
+          <button className="btn btn-ghost btn-sm confirm-cancel-btn" onClick={onCancel}>{cancelLabel}</button>
+          <button className="btn btn-danger btn-sm confirm-ok-btn" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </div>
     </div>

@@ -31,6 +31,10 @@ const user = require("../controllers/userController");
  *       404:
  *         description: User not found
  */
+const avatarUpload = require("../middleware/avatarUpload");
+
+router.get("/lookup", authMiddleware, user.lookupByEmail);
+
 router.get("/profile", authMiddleware, user.getProfile);
 
 /**
@@ -56,7 +60,43 @@ router.get("/profile", authMiddleware, user.getProfile);
  *       422:
  *         description: Validation error
  */
+router.post("/avatar",   authMiddleware, avatarUpload.single("avatar"), user.uploadAvatar);
+router.delete("/avatar", authMiddleware, user.deleteAvatar);
+
 router.put("/profile", authMiddleware, user.updateProfile);
+
+/**
+ * @swagger
+ * /users:
+ *   get:
+ *     summary: Get all registered users
+ *     tags: [User]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of all users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 users:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:         { type: integer }
+ *                       name:       { type: string }
+ *                       email:      { type: string, format: email }
+ *                       created_at: { type: string, format: date-time }
+ *                 total: { type: integer }
+ *       401:
+ *         description: Unauthorized
+ */
+router.get("/", authMiddleware, user.getAllUsers);
+
+router.get("/:id", authMiddleware, user.getUserById);
 
 module.exports = router;
 

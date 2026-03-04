@@ -60,6 +60,11 @@ module.exports = (sequelize) => {
         allowNull: true,
         defaultValue: null,
       },
+      avatar_key: {
+        type: DataTypes.STRING(500),
+        allowNull: true,
+        defaultValue: null,
+      },
     },
     {
       sequelize,

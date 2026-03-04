@@ -1,0 +1,46 @@
+/* ─── Shared Albums Page ────────────────────────────────────── */
+
+/* Header title row with badge */
+.shared-page-title-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.shared-page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+  color: #5b21b6;
+  border: 1px solid #c4b5fd;
+  letter-spacing: .01em;
+}
+
+/* Permission badge on card (inside .album-shared-info) */
+.shared-perm-badge {
+  padding: .22rem .6rem;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.shared-perm-badge--edit {
+  background: rgba(16, 185, 129, .18);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, .35);
+}
+
+.shared-perm-badge--view {
+  background: rgba(99, 102, 241, .18);
+  color: #4f46e5;
+  border: 1px solid rgba(99, 102, 241, .3);
+}
