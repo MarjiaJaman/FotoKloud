@@ -1,0 +1,92 @@
+/* ─── ProfilePage ────────────────────────────────────────────── */
+.profile-loading-spin   { width: 28px; height: 28px; border-width: 3px; }
+.profile-stat-link      { cursor: pointer; }
+.profile-edit-btn       { width: auto; }
+.profile-form-actions   { display: flex; gap: .625rem; margin-top: .5rem; }
+.profile-save-btn       { width: auto; }
+.profile-cancel-btn     { width: auto; }
+.profile-info-list      { display: grid; gap: .875rem; }
+.profile-info-label     { font-size: .8125rem; color: var(--clr-muted); font-weight: 500; margin-bottom: .25rem; }
+.profile-info-value     { font-size: .9375rem; color: var(--clr-text); font-weight: 500; }
+
+/* ── Avatar ── */
+.profile-avatar-group  { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+.profile-avatar-input  { display: none; }
+
+.profile-avatar-btn {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  flex-shrink: 0;
+}
+.profile-avatar-btn:disabled { cursor: default; }
+
+/* Photo or initials */
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  border: 3px solid rgba(255,255,255,.35);
+}
+.profile-avatar-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  border: 3px solid rgba(255,255,255,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+/* Hover overlay — camera icon fades in */
+.profile-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity .18s;
+}
+.profile-avatar-btn:hover .profile-avatar-overlay { opacity: 1; }
+
+/* Spinning ring during upload */
+.profile-avatar-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.25);
+  border-top-color: #fff;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Remove photo link */
+.profile-remove-photo-btn {
+  margin-top: .5rem;
+  background: none;
+  border: none;
+  color: rgba(255,255,255,.65);
+  font-size: .75rem;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color .15s;
+}
+.profile-remove-photo-btn:hover { color: #fff; }
+

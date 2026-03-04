@@ -11,8 +11,12 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-app.use((req, _res, next) => {
-  console.log(`${req.method} ${req.path}`);
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on("finish", () => {
+    const ms = Date.now() - start;
+    console.log(`${req.method} ${req.path} → ${res.statusCode} (${ms}ms)`);
+  });
   next();
 });
 

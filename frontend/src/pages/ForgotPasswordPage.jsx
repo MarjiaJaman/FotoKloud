@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import "./ForgotPasswordPage.css";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail]     = useState("");
@@ -44,11 +45,11 @@ export default function ForgotPasswordPage() {
           <>
             <div className="alert alert-success">{success.message}</div>
             {success.token && (
-              <div style={{ background: "var(--clr-bg)", border: "1px dashed var(--clr-border-dk)", borderRadius: "var(--radius-md)", padding: ".875rem 1rem", marginBottom: "1.25rem", fontSize: ".8125rem", color: "var(--clr-muted)" }}>
-                <strong style={{ display: "block", marginBottom: ".375rem", color: "var(--clr-text-2)" }}>Dev token (remove in production):</strong>
-                <code style={{ color: "var(--clr-primary)", wordBreak: "break-all" }}>{success.token}</code>
+              <div className="dev-token-box">
+                <strong className="dev-token-label">Dev token (remove in production):</strong>
+                <code className="dev-token-code">{success.token}</code>
                 <br />
-                <Link to={`/reset-password?token=${success.token}`} className="link" style={{ marginTop: ".5rem", display: "inline-block" }}>
+                <Link to={`/reset-password?token=${success.token}`} className="link dev-token-link">
                   → Use this token to reset
                 </Link>
               </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import PasswordInput from "../components/PasswordInput";
+import "./ResetPasswordPage.css";
 
 export default function ResetPasswordPage() {
   const [searchParams]                = useSearchParams();
@@ -43,8 +44,8 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <div className="auth-centered-page">
-        <div className="auth-centered-card" style={{ textAlign: "center" }}>
-          <p style={{ color: "var(--clr-error)", marginBottom: "1rem" }}>Invalid or missing reset token.</p>
+        <div className="auth-centered-card reset-card-centered">
+          <p className="reset-token-error">Invalid or missing reset token.</p>
           <Link to="/forgot-password" className="link">Request a new link</Link>
         </div>
       </div>

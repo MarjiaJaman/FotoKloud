@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../api/client";
 import PasswordInput from "../components/PasswordInput";
+import "./LoginPage.css";
 
 const CameraIcon = () => (
   <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -91,14 +92,14 @@ export default function LoginPage() {
               <input
                 id="email" name="email" type="email"
                 className="form-input" value={form.email} onChange={onChange}
-                placeholder="you@example.com" autoComplete="email" autoFocus required
+                placeholder="Email Address" autoComplete="email" autoFocus required
               />
             </div>
 
             <div className="form-group">
               <div className="label-row">
                 <label className="form-label" htmlFor="password">Password</label>
-                <Link to="/forgot-password" className="link" style={{ fontSize: ".8rem" }}>Forgot password?</Link>
+                <Link to="/forgot-password" className="link login-forgot-link">Forgot password?</Link>
               </div>
               <PasswordInput
                 id="password" name="password" value={form.password} onChange={onChange}
