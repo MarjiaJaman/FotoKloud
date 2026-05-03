@@ -50,7 +50,9 @@ export default function RegisterPage() {
 
   const field = (name, label, type = "text", opts = {}) => (
     <div className="form-group">
-      <label className="form-label" htmlFor={name}>{label}</label>
+      <label className="form-label" htmlFor={name}>
+        {label}<span className="required-star">*</span>
+      </label>
       {type === "password" ? (
         <PasswordInput
           id={name} name={name} value={form[name]} onChange={onChange}

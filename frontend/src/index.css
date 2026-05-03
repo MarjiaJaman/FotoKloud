@@ -177,6 +177,8 @@ body { background: var(--clr-bg); color: var(--clr-text); min-height: 100vh; }
 
 .field-error { font-size: .78rem; color: var(--clr-error); margin-top: .3rem; }
 
+.required-star { color: var(--clr-error); margin-left: .2rem; }
+
 /* ─── Password Wrapper ───────────────────────────────────────── */
 .password-wrapper { position: relative; }
 .password-wrapper .form-input { padding-right: 2.75rem; }
@@ -290,13 +292,23 @@ body { background: var(--clr-bg); color: var(--clr-text); min-height: 100vh; }
 }
 
 .navbar-logout-btn {
-  font-size: .8125rem; padding: .375rem .75rem;
-  color: var(--clr-muted); background: transparent;
-  border: 1px solid var(--clr-border); border-radius: var(--radius-sm);
-  cursor: pointer; font-family: inherit; font-weight: 500;
-  transition: background .15s, color .15s, border-color .15s;
+  font-size: .8125rem; padding: .4rem 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--clr-primary) 0%, var(--clr-accent) 100%);
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer; font-family: inherit; font-weight: 600;
+  display: inline-flex; align-items: center; gap: .375rem;
+  box-shadow: 0 1px 3px rgba(79,70,229,.25), 0 3px 8px rgba(79,70,229,.2);
+  transition: opacity .15s, box-shadow .15s, transform .1s;
+  letter-spacing: .01em;
 }
-.navbar-logout-btn:hover { background: var(--clr-bg-2); color: var(--clr-text); border-color: var(--clr-border-dk); }
+.navbar-logout-btn:hover {
+  opacity: .9;
+  box-shadow: 0 2px 6px rgba(79,70,229,.3), 0 6px 16px rgba(79,70,229,.25);
+  transform: translateY(-1px);
+}
+.navbar-logout-btn:active { transform: scale(0.97); }
 
 /* ─── Page Layout ────────────────────────────────────────────── */
 .page-layout { min-height: 100vh; display: flex; flex-direction: column; background: var(--clr-bg); }
