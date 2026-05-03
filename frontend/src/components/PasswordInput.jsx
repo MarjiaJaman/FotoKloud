@@ -37,7 +37,7 @@ export default function PasswordInput({ id, name, value, onChange, placeholder, 
         aria-label={visible ? "Hide password" : "Show password"}
         tabIndex={-1}
       >
-        {visible ? <EyeOff /> : <EyeOpen />}
+        {visible ? <EyeOpen /> : <EyeOff />}
       </button>
     </div>
   );

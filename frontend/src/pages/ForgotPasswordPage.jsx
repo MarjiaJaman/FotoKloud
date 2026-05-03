@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
                 id="email" name="email" type="email"
                 className="form-input" value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com" autoComplete="email" autoFocus required
+                placeholder="Email Address" autoComplete="email" autoFocus required
               />
             </div>
             <button type="submit" className="btn btn-primary mt-form" disabled={loading}>
